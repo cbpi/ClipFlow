@@ -1,0 +1,69 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: #0b0f15;
+  --foreground: #f3f5f7;
+  --muted-foreground: #9ba6b6;
+  --panel: rgba(17, 21, 29, 0.88);
+  --surface: rgba(255, 255, 255, 0.04);
+  --border: rgba(255, 255, 255, 0.12);
+  --input: rgba(255, 255, 255, 0.06);
+  --accent: #35c2ff;
+  --accent-foreground: #021722;
+  --radius: 1.5rem;
+  color-scheme: dark;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-panel: var(--panel);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --radius-sm: calc(var(--radius) - 0.5rem);
+  --radius-md: calc(var(--radius) - 0.25rem);
+  --radius-lg: var(--radius);
+  --font-heading:
+    'Avenir Next', 'SF Pro Display', 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+    sans-serif;
+  --font-sans:
+    'Avenir Next', 'SF Pro Text', 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+    sans-serif;
+  --font-mono:
+    'SFMono-Regular', 'JetBrains Mono', ui-monospace, 'Cascadia Code', 'Menlo',
+    monospace;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground;
+    margin: 0;
+  }
+
+  button,
+  input,
+  select {
+    font: inherit;
+  }
+}
