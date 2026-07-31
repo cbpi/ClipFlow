@@ -179,6 +179,8 @@ function createInitialLicenseState() {
   return {
     canUse: true,
     mode: 'trial',
+    provider: 'none',
+    providerMode: 'none',
     providerConfigured: false,
     trialDaysRemaining: 0,
     trialExpired: false,
@@ -465,6 +467,7 @@ function App() {
     typeof window !== 'undefined' && window.videoTransform ? window.videoTransform.versions.app : 'web-preview'
   const taskRunning = task.status === 'running' || task.status === 'starting'
   const licenseBlocked = !licenseLoading && !licenseStatus.canUse
+  const licenseActivationAvailable = licenseStatus.providerConfigured || licenseStatus.licenseKeyPresent
   const activeConvertItem = convert.items[convert.activeIndex] ?? null
   const activeConvertInfo = activeConvertItem?.info ?? null
   const activeConvertPath = activeConvertItem?.path ?? ''
@@ -2453,6 +2456,8 @@ function App() {
                           : '已激活'
                         : licenseStatus.mode === 'development'
                           ? '开发模式'
+                          : licenseStatus.mode === 'open'
+                            ? '未启用'
                           : licenseStatus.canUse
                             ? `试用 ${licenseStatus.trialDaysRemaining} 天`
                             : '已锁定'}
@@ -2476,63 +2481,81 @@ function App() {
                     className="flex-1"
                     onClick={() => setLicensePanelOpen((previous) => !previous)}
                   >
-                    {licenseStatus.licenseKeyPresent ? '管理授权' : '输入授权码'}
+                    {licenseActivationAvailable ? '管理授权' : '查看说明'}
                   </Button>
-                  <Button
-                    variant="ghost"
-                    className="flex-1"
-                    onClick={() => handleRefreshLicense(true)}
-                    disabled={licenseLoading || licenseSubmitting}
-                  >
-                    <RefreshCw className="size-4" />
-                    刷新
-                  </Button>
+                  {licenseActivationAvailable ? (
+                    <Button
+                      variant="ghost"
+                      className="flex-1"
+                      onClick={() => handleRefreshLicense(true)}
+                      disabled={licenseLoading || licenseSubmitting}
+                    >
+                      <RefreshCw className="size-4" />
+                      刷新
+                    </Button>
+                  ) : null}
                 </div>
 
                 {licensePanelOpen ? (
                   <div className="space-y-3 rounded-2xl border border-white/6 bg-black/15 p-3">
-                    <div>
-                      <p className="text-sm font-medium text-foreground">授权码激活</p>
-                      <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                        先用本地试用，试用结束后输入购买得到的 License Key。当前方案已按 Keygen
-                        结构预留。
-                      </p>
-                    </div>
-                    <Input
-                      value={licenseKeyInput}
-                      onChange={(event) => setLicenseKeyInput(event.target.value)}
-                      placeholder="输入你的 License Key"
-                      disabled={licenseSubmitting}
-                    />
-                    <div className="grid gap-2">
-                      <Button
-                        className="w-full justify-between"
-                        onClick={handleActivateLicense}
-                        disabled={licenseSubmitting}
-                      >
-                        <span>{licenseSubmitting ? '激活中...' : '激活当前设备'}</span>
-                        {licenseSubmitting ? (
-                          <LoaderCircle className="size-4 animate-spin" />
-                        ) : (
-                          <ShieldEllipsis className="size-4" />
-                        )}
-                      </Button>
-                      {licenseStatus.licenseKeyPresent ? (
-                        <Button
-                          variant="secondary"
-                          className="w-full"
-                          onClick={handleClearLicense}
+                    {licenseActivationAvailable ? (
+                      <>
+                        <div>
+                          <p className="text-sm font-medium text-foreground">授权码激活</p>
+                          <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                            当前仍保留在线授权入口。激活成功后会保存本机状态，并支持离线宽限期。
+                          </p>
+                        </div>
+                        <Input
+                          value={licenseKeyInput}
+                          onChange={(event) => setLicenseKeyInput(event.target.value)}
+                          placeholder="输入你的 License Key"
                           disabled={licenseSubmitting}
-                        >
-                          移除本机授权
-                        </Button>
-                      ) : null}
-                    </div>
-                    <div className="rounded-2xl border border-white/6 bg-white/4 px-3 py-3 text-xs leading-6 text-muted-foreground">
-                      {licenseStatus.providerConfigured
-                        ? '已检测到授权服务配置。激活成功后会保存本机状态，并支持离线宽限期。'
-                        : '尚未配置 Keygen 账号 ID。当前这版界面和本地试用逻辑已接好，后续配置账号后即可切到真实激活。'}
-                    </div>
+                        />
+                        <div className="grid gap-2">
+                          <Button
+                            className="w-full justify-between"
+                            onClick={handleActivateLicense}
+                            disabled={licenseSubmitting}
+                          >
+                            <span>{licenseSubmitting ? '激活中...' : '激活当前设备'}</span>
+                            {licenseSubmitting ? (
+                              <LoaderCircle className="size-4 animate-spin" />
+                            ) : (
+                              <ShieldEllipsis className="size-4" />
+                            )}
+                          </Button>
+                          {licenseStatus.licenseKeyPresent ? (
+                            <Button
+                              variant="secondary"
+                              className="w-full"
+                              onClick={handleClearLicense}
+                              disabled={licenseSubmitting}
+                            >
+                              移除本机授权
+                            </Button>
+                          ) : null}
+                        </div>
+                        <div className="rounded-2xl border border-white/6 bg-white/4 px-3 py-3 text-xs leading-6 text-muted-foreground">
+                          已检测到授权服务配置。后续如果要切换成你自己的后端，只需要把主进程校验逻辑改成请求你的接口即可。
+                        </div>
+                      </>
+                    ) : (
+                      <div className="space-y-3">
+                        <div>
+                          <p className="text-sm font-medium text-foreground">授权功能暂时搁置</p>
+                          <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                            目前已经保留好桌面端授权结构，但默认不再拦截功能使用，方便我们先把核心视频能力继续做完。
+                          </p>
+                        </div>
+                        <div className="rounded-2xl border border-white/6 bg-white/4 px-3 py-3 text-xs leading-6 text-muted-foreground">
+                          后续如果要恢复在线授权：
+                          1. 把环境变量 `VIDEO_TRANSFORM_LICENSE_PROVIDER` 改成 `keygen` 或未来的 `custom`。
+                          2. 在主进程里把授权校验改成请求你自己的后端接口。
+                          3. 再决定是否重新打开功能门禁。
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ) : null}
               </div>

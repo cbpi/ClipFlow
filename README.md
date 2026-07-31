@@ -58,17 +58,18 @@
 
 ## License / 付费授权
 
-项目当前已经接入第一版桌面授权架构：
+项目当前已经接入第一版桌面授权架构，但默认已经切到“暂不启用在线授权”的模式：
 
 - 本地试用期
 - License Key 输入与本机激活
 - 主进程授权校验
 - 离线宽限期
-- 功能级门禁
+- 功能级门禁预留
 
-当前实现按 `Keygen-ready` 结构预留，推荐通过环境变量配置：
+当前实现按 `Keygen-ready / custom-backend-ready` 结构预留，推荐通过环境变量配置：
 
 ```bash
+VIDEO_TRANSFORM_LICENSE_PROVIDER=none
 VIDEO_TRANSFORM_KEYGEN_ACCOUNT_ID=your_keygen_account_id_or_slug
 VIDEO_TRANSFORM_TRIAL_DAYS=7
 VIDEO_TRANSFORM_OFFLINE_GRACE_DAYS=7
@@ -82,7 +83,9 @@ VIDEO_TRANSFORM_DISABLE_LICENSE=1
 
 说明：
 
-- 未配置 `VIDEO_TRANSFORM_KEYGEN_ACCOUNT_ID` 时，界面和本地试用逻辑仍然可用
+- `VIDEO_TRANSFORM_LICENSE_PROVIDER=none` 时，不会拦截格式转换、拼接、音频替换，适合当前开发阶段
+- 如果你后面要先恢复 Keygen 直连测试，可以把 `VIDEO_TRANSFORM_LICENSE_PROVIDER` 改成 `keygen`
+- 如果你后面改成自有后端校验，可以把 `VIDEO_TRANSFORM_LICENSE_PROVIDER` 改成 `custom`，再把主进程授权逻辑改成请求你自己的接口
 - 要接通真实付费激活，需要把 Keygen 账号 ID 或 slug 配到 Electron 运行环境里
 - `允许激活几台设备` 这类上限规则，需要在 Keygen 后台的 policy 里配置；当前项目会按服务端返回结果执行校验
 - 这只是第一版骨架，后续还可以继续补试用弹窗、套餐差异、机器解绑和更完整的后台回调

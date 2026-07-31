@@ -9,13 +9,30 @@ const REVALIDATE_AFTER_HOURS = 12
 const REQUEST_TIMEOUT_MS = 8000
 const KEYGEN_API_BASE_URL = 'https://api.keygen.sh/v1'
 
+function normalizeProviderMode(value) {
+  const normalizedValue = String(value || '')
+    .trim()
+    .toLowerCase()
+
+  if (normalizedValue === 'keygen' || normalizedValue === 'custom') {
+    return normalizedValue
+  }
+
+  return 'none'
+}
+
 function getLicenseConfig() {
+  const providerMode = normalizeProviderMode(process.env.VIDEO_TRANSFORM_LICENSE_PROVIDER)
+  const accountId = process.env.VIDEO_TRANSFORM_KEYGEN_ACCOUNT_ID || ''
+
   return {
-    provider: 'keygen',
-    accountId: process.env.VIDEO_TRANSFORM_KEYGEN_ACCOUNT_ID || '',
+    provider: providerMode === 'keygen' ? 'keygen' : providerMode,
+    providerMode,
+    accountId,
     trialDays: Number(process.env.VIDEO_TRANSFORM_TRIAL_DAYS || 7),
     offlineGraceDays: Number(process.env.VIDEO_TRANSFORM_OFFLINE_GRACE_DAYS || 7),
     bypass: process.env.VIDEO_TRANSFORM_DISABLE_LICENSE === '1',
+    activationReady: providerMode === 'keygen' && Boolean(accountId),
   }
 }
 
@@ -153,7 +170,7 @@ function createLicenseStatus(state, overrides = {}) {
   const graceExpiresAt = state.license.graceExpiresAt || ''
   const expiresAt = state.license.expiresAt || ''
   const lastValidatedAt = state.license.lastValidatedAt || ''
-  const providerConfigured = Boolean(config.accountId)
+  const providerConfigured = config.activationReady
   const hasActiveLicense = Boolean(licenseKey)
   const licenseExpired = Boolean(expiresAt) && isTimestampExpired(expiresAt, now)
   const withinGracePeriod = Boolean(graceExpiresAt) && !isTimestampExpired(graceExpiresAt, now)
@@ -172,6 +189,14 @@ function createLicenseStatus(state, overrides = {}) {
     mode = 'development'
     canUse = true
     message = '开发模式已跳过 License 校验。'
+  } else if (config.providerMode === 'none') {
+    mode = 'open'
+    canUse = true
+    message = '商业授权暂未启用，当前版本不限制使用。后续可切到你自己的后端校验。'
+  } else if (config.providerMode === 'custom') {
+    mode = 'open'
+    canUse = true
+    message = '已预留自有后端授权模式，当前尚未接入服务端校验，暂不限制使用。'
   } else if (hasActiveLicense && !licenseExpired) {
     mode = 'licensed'
     canUse = true
@@ -198,6 +223,7 @@ function createLicenseStatus(state, overrides = {}) {
     canUse,
     mode,
     provider: config.provider,
+    providerMode: config.providerMode,
     providerConfigured,
     trialStartedAt,
     trialEndsAt,
@@ -400,11 +426,15 @@ export async function getLicenseStatus({ force = false } = {}) {
     return createLicenseStatus(state)
   }
 
+  if (config.providerMode === 'none' || config.providerMode === 'custom') {
+    return createLicenseStatus(state)
+  }
+
   if (!state.license.key) {
     return createLicenseStatus(state)
   }
 
-  if (!config.accountId) {
+  if (!config.activationReady) {
     state.license.message = '当前设备存在授权码，但尚未配置 Keygen 账号 ID。'
     await writeState(state)
     return createLicenseStatus(state, {
@@ -483,6 +513,18 @@ export async function activateLicenseKey(rawLicenseKey) {
     state.license.message = '开发模式下已接受授权码输入。'
     await writeState(state)
     return createLicenseStatus(state)
+  }
+
+  if (config.providerMode === 'none') {
+    throw new Error('当前版本暂未启用在线授权。后续接入自有后端后，再开放激活。')
+  }
+
+  if (config.providerMode === 'custom') {
+    throw new Error('授权模式已预留给自有后端，但当前还没有接入服务端校验接口。')
+  }
+
+  if (!config.activationReady) {
+    throw new Error('还没有配置 Keygen 账号 ID，请先设置 VIDEO_TRANSFORM_KEYGEN_ACCOUNT_ID。')
   }
 
   const state = await readState()
