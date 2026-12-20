@@ -377,22 +377,22 @@ function DropZone({
           : 'border-accent/40 bg-[linear-gradient(180deg,rgba(53,194,255,0.1),rgba(53,194,255,0.02))] hover:border-accent/60'
       } ${disabled ? 'cursor-not-allowed opacity-60' : ''}`}
     >
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex items-start gap-4">
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <div className="flex min-w-0 items-start gap-3">
           <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-accent/15 text-accent">
             <Icon className="size-5" />
           </div>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <p
-              className="truncate font-heading text-2xl font-semibold text-foreground"
+              className="break-words font-heading text-lg font-semibold text-foreground sm:text-xl"
               title={typeof title === 'string' ? title : undefined}
             >
               {title}
             </p>
-            <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">{description}</p>
+            <p className="mt-1 max-w-xl break-words text-sm leading-5 text-muted-foreground">{description}</p>
           </div>
         </div>
-        <span className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-accent px-4 py-2 text-sm font-medium text-accent-foreground shadow-[0_16px_30px_rgba(53,194,255,0.24)]">
+        <span className="inline-flex h-9 w-fit shrink-0 items-center justify-center gap-2 rounded-md bg-accent px-3 py-2 text-sm font-medium text-accent-foreground">
           <Upload className="size-4" />
           {actionLabel}
         </span>

@@ -121,10 +121,17 @@ async function resolveBinaryPath(binary) {
   for (const candidatePath of candidatePaths) {
     try {
       await fs.access(candidatePath)
-      return candidatePath
     } catch {
       continue
     }
+
+    const isRunnable = await new Promise((resolve) => {
+      const child = spawn(candidatePath, ['-version'], { stdio: 'ignore' })
+      child.once('error', () => resolve(false))
+      child.once('close', (code) => resolve(code === 0))
+    })
+
+    if (isRunnable) return candidatePath
   }
 
   return binary

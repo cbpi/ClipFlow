@@ -4,16 +4,16 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #0b0f15;
-  --foreground: #f3f5f7;
-  --muted-foreground: #9ba6b6;
-  --panel: rgba(17, 21, 29, 0.88);
-  --surface: rgba(255, 255, 255, 0.04);
-  --border: rgba(255, 255, 255, 0.12);
-  --input: rgba(255, 255, 255, 0.06);
-  --accent: #35c2ff;
-  --accent-foreground: #021722;
-  --radius: 1.5rem;
+  --background: #111214;
+  --foreground: #e8e8e9;
+  --muted-foreground: #929397;
+  --panel: #191a1d;
+  --surface: rgba(255, 255, 255, 0.025);
+  --border: #303236;
+  --input: #222326;
+  --accent: #e87845;
+  --accent-foreground: #171311;
+  --radius: .55rem;
   color-scheme: dark;
   font-synthesis: none;
   text-rendering: optimizeLegibility;

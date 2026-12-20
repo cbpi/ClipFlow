@@ -16,7 +16,7 @@ function SelectTrigger({ className, children, ...props }) {
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       className={cn(
-        'flex h-11 w-full items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/6 px-4 py-2 text-sm text-foreground outline-none transition focus:border-accent/50 focus:ring-4 focus:ring-accent/10 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1',
+        'flex h-9 w-full items-center justify-between gap-2 rounded-md border border-border bg-[#222326] px-3 py-2 text-sm text-foreground outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/20 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1',
         className,
       )}
       {...props}
@@ -36,7 +36,7 @@ function SelectContent({ className, children, position = 'popper', ...props }) {
         data-slot="select-content"
         position={position}
         className={cn(
-          'relative z-50 min-w-[8rem] overflow-hidden rounded-2xl border border-white/10 bg-[#161b23] p-1 text-foreground shadow-[0_24px_70px_rgba(0,0,0,0.5)]',
+          'relative z-50 min-w-[8rem] overflow-hidden rounded-md border border-border bg-[#1d1e21] p-1 text-foreground shadow-lg',
           position === 'popper' &&
             'data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1',
           className,
@@ -62,7 +62,7 @@ function SelectItem({ className, children, ...props }) {
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        'relative flex w-full cursor-default select-none items-center rounded-xl py-2 pl-9 pr-3 text-sm outline-none transition focus:bg-white/8 data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+        'relative flex w-full cursor-default select-none items-center rounded-sm py-2 pl-9 pr-3 text-sm outline-none transition focus:bg-white/8 data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
         className,
       )}
       {...props}

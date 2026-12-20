@@ -5,7 +5,7 @@ function Input({ className, type = 'text', ...props }) {
     <input
       type={type}
       className={cn(
-        'flex h-11 w-full rounded-2xl border border-white/10 bg-white/6 px-4 py-2 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-accent/50 focus:ring-4 focus:ring-accent/10',
+        'flex h-9 w-full rounded-md border border-border bg-[#222326] px-3 py-2 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/70 focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/20',
         className,
       )}
       {...props}
